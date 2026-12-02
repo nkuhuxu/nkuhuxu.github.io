@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curriculum Vitae | Xu Hu</title>
+  <meta name="description" content="Academic CV of Xu Hu, Ph.D. candidate at Nankai University: education, research funding, and publications.">
+  <link rel="icon" href="figures/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="stylesheet.css">
+  <link rel="stylesheet" href="shared-styles.css">
+  <style>
+    .about-page h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 28px;
+    }
+
+    .cv-pdf-link {
+      font-size: 14px;
+      font-weight: 400;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .cv-contact {
+      margin: -12px 0 24px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .cv-contact a { color: var(--primary-color); }
+    .cv-contact .sep { color: #9ca3af; margin: 0 8px; }
+
+    [data-theme="dark"] .cv-contact { color: var(--text-color); }
+    [data-theme="dark"] .cv-contact .sep { color: #888; }
+
+    .about-section {
+      margin-bottom: 24px;
+    }
+
+    .about-section h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .about-page #research-experience-list,
+    .about-page #honors-list,
+    .about-page #teaching-list,
+    .about-page #talks-list,
+    .about-page #academic-services-list {
+      list-style: disc !important;
+      padding-left: 20px !important;
+      margin: 0 0 12px 0 !important;
+    }
+
+    .about-page li,
+    .about-section li,
+    .about-page .about-section li {
+      margin-bottom: 4px !important;
+      padding: 0 !important;
+      color: #374151;
+      line-height: 1.6;
+    }
+
+    .about-page p,
+    .about-section p,
+    .about-section li p {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    /* Dark mode */
+    [data-theme="dark"] .about-page h1 { color: var(--text-color); }
+    [data-theme="dark"] .about-section h2 {
+      color: var(--text-color);
+      border-bottom-color: #374151;
+    }
+    [data-theme="dark"] .about-section li,
+    [data-theme="dark"] .about-section li p { color: var(--text-color); }
+
+    @page {
+      size: A4;
+      margin: 17mm 18mm 18mm;
+    }
+
+    @media print {
+      html, body, #main-content {
+        background: white !important;
+        color: #1a1a1a !important;
+      }
+
+      #site-nav, #site-footer, .about-page > h1, .cv-contact [lang="zh-Hans"] {
+        display: none !important;
+      }
+
+      #main-content {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        font-size: 14.5px;
+        line-height: 1.45;
+      }
+
+      .cv-contact {
+        margin: 0 0 20px;
+      }
+
+      .cv-contact > strong {
+        font-size: 24px;
+      }
+
+      .cv-contact a, .paper-links a {
+        color: #155887;
+      }
+
+      .about-section {
+        margin-bottom: 18px;
+      }
+
+      .about-section h2 {
+        break-after: avoid;
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+
+      .about-section li {
+        break-inside: avoid;
+        line-height: 1.45;
+      }
+
+      .about-page .papertitle {
+        font-size: 14.5px;
+        line-height: 1.35;
+      }
+
+      .about-page .paper_rest {
+        font-size: 13px;
+        line-height: 1.4;
+        margin-bottom: 0;
+      }
+
+      .about-page .paper-links {
+        font-size: inherit;
+      }
+
+      .about-page .paper-venue {
+        color: #4b5563;
+      }
+
+      .about-page .publication {
+        margin-bottom: 7px !important;
+      }
+
+      .about-page .paper_bottom_space {
+        display: none;
+      }
+    }
+
+  </style>
+</head>
+<body data-page="cv">
+  <div id="site-nav"></div>
+  <main id="main-content" class="about-page page-shell" tabindex="-1">
+    <h1>CV <a class="cv-pdf-link" href="files/Xu-Hu-CV.pdf" download aria-label="Download the English CV (PDF)">[PDF]</a></h1>
+    <div class="cv-contact">
+      <strong>Xu Hu <span lang="zh-Hans">胡绪</span></strong><br>
+      Ph.D. Candidate, School of Materials Science and Engineering, Nankai University
+      <div id="profile-links" aria-label="Academic profiles and contact"></div>
+    </div>
+
+    <div class="about-section">
+      <h2>Education</h2>
+      <ul id="education-list">
+        <li>
+          <strong>Nankai University</strong> | Integrated Master's and Ph.D. Program in Materials Physics and Chemistry<br>
+          Sep 2020 - Present (expected completion: Jun 2027)
+        </li>
+        <li>
+          <strong>Nankai University</strong> | Bachelor's degree in Materials Chemistry<br>
+          Sep 2016 - Jun 2020
+        </li>
+      </ul>
+    </div>
+
+    <div class="about-section">
+      <h2>Research Funding</h2>
+      <ul id="funded-research"></ul>
+    </div>
+
+    <div class="about-section">
+      <h2>Publications</h2>
+      <ul id="publications-list" class="publication-list"></ul>
+    </div>
+
+    <div class="about-section" id="conference-presentations">
+      <h2>Conference Presentations</h2>
+      <ul>
+        <li>
+          <strong>Large Language Models for Knowledge Analysis and Intelligent Screening in Electrocatalysis</strong><br>
+          Sixth Academic Exchange Symposium for Young Scholars in Chemical Theory and Mechanisms<br>
+          Poster presentation | Hefei, Anhui, China | Nov 26-28, 2026
+        </li>
+        <li>
+          <strong>Automating Structure-Activity Analysis of Electrocatalysts for Nitrogen Fixation through Multi-Agent Collaboration</strong><br>
+          Fifth Academic Exchange Symposium for Young Scholars in Chemical Theory and Mechanisms<br>
+          Poster presentation | Nanjing, Jiangsu, China | Nov 21-23, 2025
+        </li>
+        <li>
+          <strong>eNRRCrew: A New Paradigm for Electrocatalytic Nitrogen Reduction Research through Multi-Agent Collaboration</strong><br>
+          35th Annual Conference on Chemical and Physical Power Sources<br>
+          Oral presentation | Zhengzhou, Henan, China | Sep 19-21, 2025
+        </li>
+        <li>
+          <strong>eNRRCrew: A New Paradigm for Electrocatalytic Nitrogen Reduction Research through Multi-Agent Collaboration</strong><br>
+          Fourth Academic Exchange Symposium for Young Scholars in Chemical Theory and Mechanisms<br>
+          Oral and poster presentations | Shanghai, China | Dec 18-20, 2024
+        </li>
+      </ul>
+    </div>
+
+    <noscript><p>For the publication list, visit <a href="https://scholar.google.com/citations?hl=en&amp;user=SxYFP4EAAAAJ">Google Scholar</a>.</p></noscript>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="data.js"></script>
+  <script src="site-shell.js"></script>
+  <script src="utils.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

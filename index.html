@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xu Hu | AI for Science &amp; Computational Electrocatalysis</title>
+  <meta name="author" content="Xu Hu">
+  <meta name="description" content="Xu Hu, Ph.D. candidate at Nankai University. Research on large language models for scientific discovery and multiscale modeling of dynamic electrocatalysis.">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Xu Hu | Academic Homepage">
+  <meta property="og:description" content="Large language models for scientific discovery and multiscale modeling of dynamic electrocatalysis.">
+  <link rel="icon" href="figures/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="stylesheet.css">
+  <link rel="stylesheet" href="shared-styles.css">
+  <style>
+    /* Homepage-specific styles */
+    .profile-section {
+      display: flex;
+      align-items: flex-start;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+
+    .profile-text {
+      flex: 1;
+    }
+
+    .profile-text .name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 2px;
+    }
+
+    .profile-text .pronunciation {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    }
+
+    .profile-text .bio {
+      font-size: 16px;
+      color: #374151;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .profile-text .bio a {
+      font-size: inherit;
+    }
+
+    .advisor-name {
+      white-space: nowrap;
+    }
+
+    .profile-links a {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    .profile-links a:hover {
+      color: var(--secondary-color);
+    }
+
+    .profile-photo {
+      flex-shrink: 0;
+      width: 160px;
+      height: 160px;
+      margin-top: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .homepage-section {
+      margin-bottom: 28px;
+    }
+
+    .homepage-section h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .news-list {
+      list-style: none !important;
+      padding-left: 0 !important;
+      margin: 0 !important;
+    }
+
+    .news-list li {
+      display: flex;
+      color: #374151;
+      line-height: 1.6;
+      margin-bottom: 4px !important;
+    }
+
+    .news-date {
+      font-weight: 600;
+      color: #1a1a1a;
+      width: 120px;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .news-list li {
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] .news-date {
+      color: var(--text-color);
+    }
+
+
+    .homepage-section #projects-list li {
+      margin-bottom: 8px !important;
+    }
+
+    .homepage-section .publication-list {
+      list-style: none !important;
+      padding-left: 0 !important;
+    }
+
+    .homepage-section .publication-list li {
+      margin-bottom: 6px !important;
+      padding-bottom: 0 !important;
+    }
+
+
+    .view-all {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    .view-all:hover {
+      color: var(--secondary-color);
+    }
+
+    /* Dark mode overrides */
+    [data-theme="dark"] .profile-text .name {
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] .profile-text .pronunciation {
+      color: #888;
+    }
+
+    [data-theme="dark"] .profile-text .bio {
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] .profile-photo {
+      border-color: #374151;
+    }
+
+    [data-theme="dark"] .homepage-section h2 {
+      color: var(--text-color);
+      border-bottom-color: #374151;
+    }
+
+    [data-theme="dark"] .homepage-section .papertitle {
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] .homepage-section .paper_rest {
+      color: #b8b8b8;
+    }
+
+    [data-theme="dark"] .homepage-section .paper-venue {
+      color: #888;
+    }
+
+    /* Mobile */
+    @media screen and (max-width: 768px) {
+      .profile-section {
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .profile-text .name {
+        text-align: center;
+      }
+
+      .profile-text .pronunciation {
+        text-align: center;
+      }
+
+      .profile-links {
+        text-align: center;
+      }
+
+      .profile-photo {
+        margin-top: 0;
+      }
+
+    }
+  </style>
+</head>
+<body data-page="home">
+  <div id="site-nav"></div>
+  <main id="main-content" class="homepage page-shell" tabindex="-1">
+    <div class="profile-section">
+      <div class="profile-text">
+        <div class="name" role="heading" aria-level="1">Xu Hu <span lang="zh-Hans">胡绪</span></div>
+        <p class="bio">I am a Ph.D. candidate in the School of Materials Science and Engineering at <a href="https://en.nankai.edu.cn/">Nankai University</a> under the supervision of <span class="advisor-name">Prof. Zhou Zhen (<span lang="zh-Hans">周震</span>)</span> and <span class="advisor-name">Prof. Xu Zhang (<span lang="zh-Hans">张旭</span>)</span>.</p>
+        <p class="bio">Starting from real experimental data, I explore applications of large language models in scientific discovery. I also use multiscale modeling, including first-principles calculations and machine-learning interatomic potentials, to study how electrocatalysts and their interfaces evolve under operating conditions.</p>
+        <div class="profile-links" id="profile-links" aria-label="Academic profiles and contact"></div>
+      </div>
+      <img class="profile-photo" src="figures/portrait.jpg" alt="Xu Hu" loading="eager" width="160" height="160" style="object-fit: cover">
+    </div>
+
+    <div class="homepage-section">
+      <h2>Selected Papers</h2>
+      <ul id="selected-papers-list" class="publication-list"></ul>
+      <a href="publications.html" class="view-all">View all publications &rarr;</a>
+    </div>
+
+    <div class="homepage-section">
+      <h2>Selected Projects</h2>
+      <ul id="projects-list"></ul>
+      <a href="projects.html" class="view-all">View all projects &rarr;</a>
+    </div>
+    <noscript><p>Enable JavaScript to see the publication and project lists, or visit <a href="https://github.com/nkuhuxu">Xu Hu on GitHub</a>.</p></noscript>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="data.js"></script>
+  <script src="site-shell.js"></script>
+  <script src="utils.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
