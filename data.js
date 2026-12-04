@@ -331,8 +331,8 @@ const projects = [
     "area": "Interface mechanisms",
     "title": "Dynamic active sites in Fe‑N‑C electrocatalysts",
     "status": "Published",
-    "summary": "Constant-potential calculations explain how coordination and axial adsorbates shape oxygen reduction under different conditions.",
-    "description": "We developed an implicit-solvent dual-reference approach for constant-potential calculations. I used it to compare pyridinic and pyrrolic Fe–N₄ sites and test how pH and axial adsorbates affect oxygen reduction and site stability. The results link changes in the catalytic site under operating conditions to differences in activity.",
+    "summary": "Constant-potential DFT links changes in Fe-N-C active sites under operating conditions to oxygen reduction activity.",
+    "description": "Fe-N-C active sites can change with electrode potential and pH during oxygen reduction. I applied an implicit-solvent dual-reference method for constant-potential DFT to compare 13 models, including pyridinic and pyrrolic Fe–N₄ sites. The comparison clarified how nitrogen coordination and changes in axial adsorption influence catalytic activity and active-site stability in acid.",
     "tags": [
       "Constant-potential DFT",
       "Single-atom catalysts",
