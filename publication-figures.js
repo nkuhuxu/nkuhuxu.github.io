@@ -80,10 +80,27 @@ const publicationFigures = {
   }
 };
 
+const projectFigures = {
+  enrrcrew: {
+    ...publicationFigures["10.1093/nsr/nwaf372"],
+    doi: "10.1093/nsr/nwaf372"
+  },
+  "nitrate-screening": {
+    path: "figures/projects/llm-bo-toc.png",
+    source: "Graphical abstract",
+    alt: "Graphical abstract comparing text embeddings and structured chemical similarity for LLM-guided Bayesian optimization of nitrate electroreduction."
+  },
+  "fe-n-c": {
+    ...publicationFigures["10.1021/jacs.2c08743"],
+    doi: "10.1021/jacs.2c08743"
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   const doiPrefix = "https://doi.org/";
-  const entries = document.querySelectorAll("#publications-list > .publication, #selected-papers-list > .publication");
-  if (!entries.length) return;
+  const paperEntries = document.querySelectorAll("#publications-list > .publication, #selected-papers-list > .publication");
+  const projectEntries = document.querySelectorAll("#projects-list > .project-item");
+  if (!paperEntries.length && !projectEntries.length) return;
 
   const lightbox = node("dialog", "publication-lightbox");
   lightbox.setAttribute("aria-label", "Enlarged research figure");
@@ -107,15 +124,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (opener) opener.focus({ preventScroll: true });
   });
 
-  for (const entry of entries) {
-    const paperLink = entry.querySelector('a[href^="https://doi.org/"]');
-    if (!paperLink) continue;
-    const preview = publicationFigures[paperLink.href.slice(doiPrefix.length).toLowerCase()];
-    if (!preview) continue;
-
+  function makePreview(preview, sourceHref) {
     const figure = node("figure", "publication-preview");
     const image = node("img", "publication-preview-image");
-    image.src = "figures/publications/" + preview.file;
+    image.src = preview.path || "figures/publications/" + preview.file;
     image.alt = preview.alt;
     image.loading = "lazy";
     image.decoding = "async";
@@ -137,13 +149,32 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const caption = node("figcaption", "publication-preview-caption");
-    caption.append(link(preview.source, paperLink.href));
+    caption.append(sourceHref ? link(preview.source, sourceHref) : preview.source);
     if (preview.credit) caption.append(node("span", "publication-preview-credit", preview.credit));
     figure.append(enlarge, caption);
+    return figure;
+  }
+
+  for (const entry of paperEntries) {
+    const paperLink = entry.querySelector('a[href^="https://doi.org/"]');
+    if (!paperLink) continue;
+    const preview = publicationFigures[paperLink.href.slice(doiPrefix.length).toLowerCase()];
+    if (!preview) continue;
 
     const details = node("div", "publication-details");
     details.append(...entry.childNodes);
     entry.classList.add("publication-with-figure");
-    entry.append(figure, details);
+    entry.append(makePreview(preview, paperLink.href), details);
+  }
+
+  for (const entry of projectEntries) {
+    const preview = projectFigures[entry.dataset.projectId];
+    const overview = entry.querySelector(".project-overview");
+    if (!preview || !overview) continue;
+
+    const details = node("div", "project-figure-details");
+    details.append(...overview.childNodes);
+    overview.classList.add("project-with-figure");
+    overview.append(makePreview(preview, preview.doi ? doiPrefix + preview.doi : ""), details);
   }
 });

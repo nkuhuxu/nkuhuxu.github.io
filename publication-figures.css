@@ -34,8 +34,25 @@
 [data-theme="dark"] :is(#publications-list, #selected-papers-list) > .publication-with-figure { border-color: var(--border-color); }
 [data-theme="dark"] .publication-preview-caption { color: #b4bdca; }
 
+.project-with-figure {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: start;
+}
+
+.project-figure-details { min-width: 0; }
+#projects-list > .project-item + .project-item { padding-top: 12px; }
+
+body[data-page="projects"] .project-with-figure {
+  grid-template-columns: 200px minmax(0, 1fr);
+  margin-bottom: 10px;
+}
+
 @media screen and (max-width: 600px) {
-  :is(#publications-list, #selected-papers-list) > .publication-with-figure {
+  :is(#publications-list, #selected-papers-list) > .publication-with-figure,
+  .project-with-figure,
+  body[data-page="projects"] .project-with-figure {
     grid-template-columns: 96px minmax(0, 1fr);
     column-gap: 12px;
   }

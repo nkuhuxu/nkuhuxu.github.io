@@ -72,6 +72,8 @@
 }
 
 :root {
+  --site-font-fallback: 'Lato', Verdana, Helvetica, sans-serif;
+  --site-font: var(--site-font-fallback);
   --primary-color: #0065C0;
   --secondary-color: #f09228;
   --text-color: #000000;
@@ -83,6 +85,17 @@
   --shadow-color: rgba(0, 0, 0, 0.1);
   --placeholder-bg: #f5f5f5;
   --placeholder-text: #666;
+}
+
+@media screen {
+  body:is([data-page="home"], [data-page="publications"], [data-page="projects"], [data-page="cv"]) {
+    --site-font: Bahnschrift, var(--site-font-fallback);
+  }
+
+  :lang(zh-Hans) {
+    --site-font: var(--site-font-fallback);
+    font-family: var(--site-font);
+  }
 }
 
 /* Dark mode colors */
@@ -141,7 +154,7 @@
 
 /* Global styles */
 body {
-  font-family: 'Lato', Verdana, Helvetica, sans-serif;
+  font-family: var(--site-font);
   font-size: 16px;
   line-height: 1.6;
   color: var(--text-color);
@@ -151,13 +164,13 @@ body {
 }
 
 p, strong, td, th, tr {
-  font-family: 'Lato', Verdana, Helvetica, sans-serif;
+  font-family: var(--site-font);
   font-size: inherit;
   color: var(--text-color);
 }
 
 a {
-  font-family: 'Lato', Verdana, Helvetica, sans-serif;
+  font-family: var(--site-font);
   font-size: inherit;
   color: var(--primary-color);
   text-decoration: none;
@@ -172,7 +185,7 @@ a:focus, a:hover {
 
 /* Publication styles */
 .papertitle {
-  font-family: 'Lato', Verdana, Helvetica, sans-serif;
+  font-family: var(--site-font);
   font-size: 16px;
   font-weight: 600;
   color: #1a1a1a;

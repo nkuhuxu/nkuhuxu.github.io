@@ -37,7 +37,8 @@ function renderProfileLinks() {
   ];
   if (!isCv) items.splice(2, 0, ["CV", "cv.html"]);
   items.forEach(([text, href], index) => {
-    if (index) target.append(isCv ? node("span", "sep", "/") : " / ");
+    if (index && isCv) target.append(node("span", "sep", "/"), node("wbr"));
+    else if (index) target.append(" / ");
     target.append(link(text, href));
   });
 }
@@ -103,6 +104,8 @@ function renderProjects() {
   const full = document.body.dataset.page === "projects";
   (full ? projects : getSelectedProjects()).forEach(project => {
     const item = node("li", "project-item");
+    item.dataset.projectId = project.id;
+    const overview = node("div", "project-overview");
     const resources = appendLinks(node("span", "paper-links"),
       project.links.map(resource => link(resource.text, resource.url)));
     if (full) {
@@ -110,10 +113,13 @@ function renderProjects() {
       const content = node("div", "project-content");
       const metadata = node("div", "paper_rest");
       metadata.append(project.area + " · ", node("span", "", project.status));
-      content.append(
+      overview.append(
         node("div", "project-title", project.title),
         metadata,
-        node("p", "project-description", project.summary),
+        node("p", "project-description", project.summary)
+      );
+      content.append(
+        overview,
         ...project.description.split("\n\n").map(paragraph => node("p", "project-description", paragraph)),
         node("div", "paper_rest", "Methods: " + project.tags.join(", ")),
         resources
@@ -122,7 +128,8 @@ function renderProjects() {
     } else {
       const title = node("strong");
       title.append(link(project.title, "projects.html#" + project.id));
-      item.append(title, node("br"), project.summary + " ", resources);
+      overview.append(title, node("br"), project.summary + " ", resources);
+      item.append(overview);
     }
     list.append(item);
   });
