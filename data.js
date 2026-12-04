@@ -282,6 +282,27 @@ const selectedPublicationDois = [
 
 const projects = [
   {
+    "id": "nitrate-screening",
+    "area": "Sequential screening",
+    "title": "Language-model-guided Bayesian optimization of chemical experiments via structured chemical similarity",
+    "status": "Submitted manuscript",
+    "summary": "Two experiments can use similar catalysts yet differ in applied potential or nitrate concentration, and text embeddings often miss those distinctions. We use structured chemical similarity to guide a language model’s choice of which experiment to run next.",
+    "description": "We first retrieve candidates with ChEmbed, a chemistry-focused text embedding model. We then compare catalyst–condition combinations field by field to decide which candidates to rank and which measured experiments to use as examples for each prediction. In nitrate reduction, the comparison scores the catalyst and operating conditions across seven fields. A frozen language model proposes experiments and predicts yields from the examples it sees. An upper-confidence-bound rule uses the mean and spread of these predictions to choose the next experiment.\n\nIn a retrospective benchmark of 251 published nitrate-to-ammonia experiments, the share of high-yield selections was 2.1 times their prevalence in the pool, outperforming embedding-only and Gaussian-process baselines. With similarity measures tailored to each task, we recovered more top-decile candidates than embedding-only selection in 12 of 15 additional benchmarks spanning synthesis, catalysis, and materials discovery.\n\nTo understand how the examples affect predictions, we probed the frozen, open-weight Qwen2.5-7B-Instruct model. Chemically selected examples strengthened attention matching to experiments run at similar potentials. After shuffling the potentials in the examples, restoring only the potential-related keys raised yield prediction error; restoring the corresponding values removed that penalty. The interventions show that matching an example by potential and reading the corresponding information both matter for yield prediction.",
+    "tags": [
+      "Structured chemical similarity",
+      "In-context learning",
+      "Bayesian optimization",
+      "Attention analysis"
+    ],
+    "isSelected": true,
+    "links": [
+      {
+        "text": "Code and synthetic-data demo",
+        "url": "https://github.com/nkuhuxu/structured-chemical-similarity-bo"
+      }
+    ]
+  },
+  {
     "id": "enrrcrew",
     "area": "Scientific knowledge",
     "title": "eNRRCrew",
@@ -302,27 +323,6 @@ const projects = [
       {
         "text": "GitHub",
         "url": "https://github.com/nkuhuxu/eNRRCrew"
-      }
-    ]
-  },
-  {
-    "id": "nitrate-screening",
-    "area": "Sequential screening",
-    "title": "Language-model-guided Bayesian optimization of chemical experiments via structured chemical similarity",
-    "status": "Submitted manuscript",
-    "summary": "Two experiments can use similar catalysts yet differ in applied potential or nitrate concentration, and text embeddings often miss those distinctions. We use structured chemical similarity to guide a language model’s choice of which experiment to run next.",
-    "description": "We first retrieve candidates with ChEmbed, a chemistry-focused text embedding model. We then compare catalyst–condition combinations field by field to decide which candidates to rank and which measured experiments to use as examples for each prediction. In nitrate reduction, the comparison scores the catalyst and operating conditions across seven fields. A frozen language model proposes experiments and predicts yields from the examples it sees. An upper-confidence-bound rule uses the mean and spread of these predictions to choose the next experiment.\n\nIn a retrospective benchmark of 251 published nitrate-to-ammonia experiments, the share of high-yield selections was 2.1 times their prevalence in the pool, outperforming embedding-only and Gaussian-process baselines. With similarity measures tailored to each task, we recovered more top-decile candidates than embedding-only selection in 12 of 15 additional benchmarks spanning synthesis, catalysis, and materials discovery.\n\nTo understand how the examples affect predictions, we probed the frozen, open-weight Qwen2.5-7B-Instruct model. Chemically selected examples strengthened attention matching to experiments run at similar potentials. After shuffling the potentials in the examples, restoring only the potential-related keys raised yield prediction error; restoring the corresponding values removed that penalty. The interventions show that matching an example by potential and reading the corresponding information both matter for yield prediction.",
-    "tags": [
-      "Structured chemical similarity",
-      "In-context learning",
-      "Bayesian optimization",
-      "Attention analysis"
-    ],
-    "isSelected": true,
-    "links": [
-      {
-        "text": "Code and synthetic-data demo",
-        "url": "https://github.com/nkuhuxu/structured-chemical-similarity-bo"
       }
     ]
   },
