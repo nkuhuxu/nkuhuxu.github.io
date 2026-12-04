@@ -21,6 +21,55 @@
       margin-bottom: 6px !important;
     }
 
+    #publications-list > .publication-with-figure {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      column-gap: 22px;
+      align-items: start;
+      padding: 16px 0 !important;
+      margin-bottom: 0 !important;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    #publications-list > .publication-with-figure:first-child { padding-top: 0 !important; }
+    #publications-list > .publication-with-figure:last-child { border-bottom: 0; }
+    .publication-preview { margin: 0; }
+    .publication-preview-link { display: block; cursor: zoom-in; }
+    .publication-preview-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      box-sizing: border-box;
+      object-fit: contain;
+      background: #fff;
+      padding: 5px;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      box-shadow: 0 1px 4px rgb(15 23 42 / 10%);
+    }
+
+    .publication-preview-caption {
+      margin-top: 5px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #586475;
+    }
+
+    .publication-preview-credit { display: block; }
+    .publication-details { min-width: 0; }
+    .publication-details .paper_bottom_space { display: none; }
+    [data-theme="dark"] #publications-list > .publication-with-figure { border-color: var(--border-color); }
+    [data-theme="dark"] .publication-preview-caption { color: #b4bdca; }
+    [data-theme="dark"] .publication-preview-image { border-color: #6b7280; }
+
+    @media screen and (max-width: 600px) {
+      #publications-list > .publication-with-figure {
+        grid-template-columns: 96px minmax(0, 1fr);
+        column-gap: 12px;
+      }
+      .publication-preview-caption { font-size: 10px; }
+    }
+
     [data-theme="dark"] .page-title { color: var(--text-color); }
 
   </style>
@@ -40,5 +89,6 @@
   <script src="site-shell.js"></script>
   <script src="utils.js"></script>
   <script src="main.js"></script>
+  <script src="publication-figures.js"></script>
 </body>
 </html>
