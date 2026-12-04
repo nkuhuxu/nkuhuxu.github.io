@@ -57,7 +57,8 @@ const publicationFigures = {
   "10.1016/j.coelec.2026.101848": {
     file: "coelec-101848.png",
     source: "Graphical abstract",
-    alt: "Overview of multiscale modeling, generative catalyst design, and AI-enabled experiments in electrocatalysis."
+    alt: "Overview of multiscale modeling, generative catalyst design, and AI-enabled experiments in electrocatalysis.",
+    circular: true
   },
   "10.1021/jacsau.5c01198": {
     file: "jacsau-5c01198.png",
@@ -81,7 +82,32 @@ const publicationFigures = {
 
 document.addEventListener("DOMContentLoaded", () => {
   const doiPrefix = "https://doi.org/";
-  for (const entry of document.querySelectorAll("#publications-list > .publication")) {
+  const entries = document.querySelectorAll("#publications-list > .publication, #selected-papers-list > .publication");
+  if (!entries.length) return;
+
+  const lightbox = node("dialog", "publication-lightbox");
+  lightbox.setAttribute("aria-label", "Enlarged research figure");
+  const largeImage = node("img", "publication-lightbox-image");
+  const closeImage = node("button", "publication-lightbox-image-button");
+  closeImage.type = "button";
+  closeImage.autofocus = true;
+  closeImage.setAttribute("aria-label", "Close enlarged figure");
+  closeImage.append(largeImage);
+  const lightboxHint = node("p", "publication-lightbox-hint", "Click image again to close");
+  lightbox.append(closeImage, lightboxHint);
+  document.body.append(lightbox);
+
+  let opener;
+  closeImage.addEventListener("click", () => lightbox.close());
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
+  lightbox.addEventListener("close", () => {
+    document.body.classList.remove("publication-figure-open");
+    if (opener) opener.focus({ preventScroll: true });
+  });
+
+  for (const entry of entries) {
     const paperLink = entry.querySelector('a[href^="https://doi.org/"]');
     if (!paperLink) continue;
     const preview = publicationFigures[paperLink.href.slice(doiPrefix.length).toLowerCase()];
@@ -93,12 +119,22 @@ document.addEventListener("DOMContentLoaded", () => {
     image.alt = preview.alt;
     image.loading = "lazy";
     image.decoding = "async";
-    const enlarge = link("", image.src);
-    enlarge.className = "publication-preview-link";
-    enlarge.target = "_blank";
-    enlarge.rel = "noopener";
-    enlarge.setAttribute("aria-label", "Open larger figure: " + preview.alt);
+    image.classList.toggle("publication-figure-circle", Boolean(preview.circular));
+    const enlarge = node("a", "publication-preview-link");
+    enlarge.href = image.src;
+    enlarge.setAttribute("aria-label", "Enlarge figure: " + preview.alt);
+    enlarge.setAttribute("aria-haspopup", "dialog");
     enlarge.append(image);
+    enlarge.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof lightbox.showModal !== "function") return;
+      event.preventDefault();
+      opener = enlarge;
+      largeImage.src = image.src;
+      largeImage.alt = image.alt;
+      largeImage.classList.toggle("publication-figure-circle", Boolean(preview.circular));
+      lightbox.showModal();
+      document.body.classList.add("publication-figure-open");
+    });
 
     const caption = node("figcaption", "publication-preview-caption");
     caption.append(link(preview.source, paperLink.href));

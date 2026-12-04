@@ -1,0 +1,92 @@
+/* Figure rows shared by Selected Papers and Publications. */
+:is(#publications-list, #selected-papers-list) > .publication-with-figure {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: start;
+  padding: 16px 0 !important;
+  margin-bottom: 0 !important;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+:is(#publications-list, #selected-papers-list) > .publication-with-figure:first-child { padding-top: 0 !important; }
+:is(#publications-list, #selected-papers-list) > .publication-with-figure:last-child { border-bottom: 0; }
+.publication-preview { margin: 0; }
+.publication-preview-link { display: block; cursor: zoom-in; }
+.publication-preview-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.publication-figure-circle { clip-path: circle(50%); }
+
+.publication-preview-caption {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #586475;
+}
+
+.publication-preview-credit { display: block; }
+.publication-details { min-width: 0; }
+.publication-details .paper_bottom_space { display: none; }
+[data-theme="dark"] :is(#publications-list, #selected-papers-list) > .publication-with-figure { border-color: var(--border-color); }
+[data-theme="dark"] .publication-preview-caption { color: #b4bdca; }
+
+@media screen and (max-width: 600px) {
+  :is(#publications-list, #selected-papers-list) > .publication-with-figure {
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .publication-preview-caption { font-size: 10px; }
+}
+
+.publication-figure-open { overflow: hidden; }
+.publication-lightbox {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-color);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+}
+
+.publication-lightbox::backdrop { background: rgb(248 250 252 / 94%); }
+[data-theme="dark"] .publication-lightbox::backdrop { background: rgb(18 20 24 / 93%); }
+
+.publication-lightbox-image-button {
+  display: block;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+.publication-preview-link:focus:not(:focus-visible),
+.publication-lightbox-image-button:focus:not(:focus-visible) { outline: none; }
+
+.publication-lightbox-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(1050px, calc(100vw - 32px));
+  max-height: calc(100vh - 74px);
+  max-height: calc(100dvh - 74px);
+}
+
+.publication-lightbox-hint {
+  text-align: center;
+  padding: 8px 4px 4px;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .publication-lightbox[open] { animation: publication-zoom-in 160ms ease-out; }
+  @keyframes publication-zoom-in {
+    from { opacity: 0; transform: scale(.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
