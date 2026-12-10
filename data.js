@@ -351,6 +351,7 @@ const projects = [
 const fundedResearch = {
   "title": "Study on Electrocatalytic Mechanisms: A Perspective of Dynamic Catalysis Using Neural Network Potential and Enhanced Sampling",
   "funding": "National Natural Science Foundation of China (NSFC) under the Youth Student Basic Research Project",
+  "role": "Principal Investigator",
   "period": "2024.05–2026.12"
 };
 

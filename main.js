@@ -138,7 +138,7 @@ function renderProjects() {
 function renderFunding() {
   const list = document.getElementById("funded-research");
   if (!list) return;
-  const role = list.dataset.projectRole;
+  const role = fundedResearch.role;
   const item = node("li");
   item.append(
     node("strong", "", fundedResearch.title),
