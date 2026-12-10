@@ -138,13 +138,14 @@ function renderProjects() {
 function renderFunding() {
   const list = document.getElementById("funded-research");
   if (!list) return;
+  const role = list.dataset.projectRole;
   const item = node("li");
   item.append(
     node("strong", "", fundedResearch.title),
     node("br"),
     fundedResearch.funding,
     node("br"),
-    fundedResearch.period
+    role ? role + " · " + fundedResearch.period : fundedResearch.period
   );
   list.append(item);
 }
