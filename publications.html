@@ -22,6 +22,19 @@
       margin-bottom: 6px !important;
     }
 
+    .paper-summary {
+      margin: 0;
+      color: var(--text-color);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    @media screen and (max-width: 600px) {
+      .publication-with-figure .publication-details { display: contents; }
+      .publication-with-figure .publication-preview { grid-row: span 2; }
+      .publication-with-figure .paper-summary { grid-column: 1 / -1; }
+    }
+
     [data-theme="dark"] .page-title { color: var(--text-color); }
 
   </style>
@@ -37,10 +50,10 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="data.js"></script>
+  <script src="data.js?v=20261211-publications"></script>
   <script src="site-shell.js"></script>
   <script src="utils.js"></script>
-  <script src="main.js"></script>
+  <script src="main.js?v=20261211-publications"></script>
   <script src="publication-figures.js"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5758ccdf48974dd7adb28927a65b3a88"}'></script>

@@ -26,7 +26,7 @@ const publications = [
     "credit": "First author",
     "doi": "10.1016/j.coelec.2026.101848",
     "publishedOnline": "2026-03-28",
-    "summary": "A perspective on machine learning potentials, language models, and automated experiments in computational electrocatalysis."
+    "summary": "This review examines how machine-learning potentials capture restructuring and solvent effects at electrified interfaces, then discusses how simulations could connect with generative design, language-model agents, and automated experiments."
   },
   {
     "title": "Engineering Spin-Electronic Coupling at Fe Cluster/Single-Atom Interfaces via p-Block Modulation for Zn-Air Batteries",
@@ -47,7 +47,8 @@ const publications = [
     "locator": "e72939",
     "credit": "Co-first author",
     "doi": "10.1002/adma.72939",
-    "publishedOnline": "2026-03-30"
+    "publishedOnline": "2026-03-30",
+    "summary": "Hybridization between Sb 5p and Fe 3d orbitals changes the spin and electronic states at Fe cluster–single-atom interfaces, helping break O–O bonds and release *OH during oxygen reduction."
   },
   {
     "title": "Reoriented Interfacial Water Structure Around Pd Enhances Oxygen Reduction Kinetics in Zn–Methanol–Air Batteries",
@@ -69,7 +70,8 @@ const publications = [
     "locator": "e23272",
     "credit": "Co-first author",
     "doi": "10.1002/anie.202523272",
-    "publishedOnline": "2026-01-19"
+    "publishedOnline": "2026-01-19",
+    "summary": "Co single atoms shift the potential of zero charge and reorient interfacial water around Pd. This rearrangement lowers the barrier to *OH hydrogenation, accelerating oxygen reduction in Zn–methanol–air batteries."
   },
   {
     "title": "Constant-Potential MD with Neural Network Potentials Reveals Cation Effects on CO₂ Reduction at Au-Water Interfaces",
@@ -89,7 +91,7 @@ const publications = [
     "credit": "Third author",
     "doi": "10.1021/jacsau.5c01198",
     "publishedOnline": "2025-11-24",
-    "summary": "Constant-potential molecular dynamics with a variable-charge neural network potential links alkali cations to easier CO₂ activation and impeded proton transfer at Au–water interfaces."
+    "summary": "Constant-potential molecular dynamics with a variable-charge neural network potential shows how alkali cations promote CO₂ activation at Au–water interfaces while disrupting the hydrogen-bond network that supports proton transport."
   },
   {
     "title": "Automating structure–activity analysis for electrochemical nitrogen reduction catalyst design through multi-agent collaborations",
@@ -109,7 +111,7 @@ const publications = [
     "doi": "10.1093/nsr/nwaf372",
     "publishedOnline": "2025-09-04",
     "code": "https://github.com/nkuhuxu/eNRRCrew",
-    "summary": "eNRRCrew extracts data from the electrochemical nitrogen reduction literature, uses GraphRAG to answer questions across papers, and coordinates agents to predict performance and recommend new catalyst–condition combinations."
+    "summary": "eNRRCrew extracts catalyst and reaction data from 2,321 abstracts and combines GraphRAG with specialized agents to answer questions across papers, predict performance, and recommend catalyst–condition combinations."
   },
   {
     "title": "Tailoring the Surface Curvature of the Supporting Carbon to Tune the d-Band Center of Fe−N−C Single-Atom Catalysts for Zinc-Urea-Air Batteries",
@@ -130,7 +132,8 @@ const publications = [
     "locator": "e202422920",
     "credit": "Co-first author",
     "doi": "10.1002/anie.202422920",
-    "publishedOnline": "2025-03-12"
+    "publishedOnline": "2025-03-12",
+    "summary": "Curving the carbon support shortens Fe–N bonds and lowers the Fe d-band center, tuning intermediate binding and improving oxygen reduction and urea oxidation in a Zn–urea–air battery."
   },
   {
     "title": "Operando Hydroxylation of the Sn–Co Diatomic Catalyst Boosting Ultrastable Zn–Air Batteries",
@@ -151,7 +154,8 @@ const publications = [
     "locator": "11164–11173",
     "credit": "Co-first author",
     "doi": "10.1021/acs.nanolett.5c02744",
-    "publishedOnline": "2025-07-03"
+    "publishedOnline": "2025-07-03",
+    "summary": "When Sn binds hydroxyl under operating conditions, the neighboring Co site binds *OOH more strongly and facilitates O–O cleavage. The Sn–Co catalyst’s oxygen-reduction half-wave potential is 54 mV higher than that of the Co single-atom control."
   },
   {
     "title": "Beyond Electrocatalysis: Solvent-Dependent CO₂ Reduction Reaction Mechanisms in Aprotic Li-CO₂ Batteries Revealed by In Situ Spectroscopies",
@@ -169,7 +173,8 @@ const publications = [
     "locator": "4289–4295",
     "credit": "Co-first author",
     "doi": "10.1021/acsenergylett.5c01768",
-    "publishedOnline": "2025-08-08"
+    "publishedOnline": "2025-08-08",
+    "summary": "On the same Cu model electrode, DME yields lithium oxalate, whereas DMSO stabilizes the CO₂ radical anion and opens an additional pathway to CO and lithium carbonate in Li–CO₂ batteries."
   },
   {
     "title": "Breaking the Humidity Barrier: ALD-Engineered Pt–WO₃ Photoelectrode for Ultra-Stable Photo-Assisted Li–O₂ Batteries",
@@ -187,7 +192,8 @@ const publications = [
     "locator": "9193–9203",
     "credit": "Co-first author",
     "doi": "10.1021/acs.chemmater.5c02049",
-    "publishedOnline": "2025-11-05"
+    "publishedOnline": "2025-11-05",
+    "summary": "Depositing Pt on WO₃ by atomic layer deposition improves photocarrier separation and supports reversible LiOH formation and decomposition, enabling more than 100 cycles in a light-assisted Li–O₂ battery under humid oxygen."
   },
   {
     "title": "Oxygen Reduction Kinetics of Fe–N–C Single Atom Catalysts Boosted by Pyridinic N Vacancy for Temperature-Adaptive Zn–Air Batteries",
@@ -207,7 +213,8 @@ const publications = [
     "locator": "4803–4813",
     "credit": "Second author",
     "doi": "10.1021/jacs.3c13111",
-    "publishedOnline": "2024-02-09"
+    "publishedOnline": "2024-02-09",
+    "summary": "Pyridinic nitrogen vacancies near Fe sites weaken *OH binding and improve oxygen reduction. Paired with a hydrogel electrolyte that stabilizes the zinc anode, the catalyst enables extended cycling at −20 °C."
   },
   {
     "title": "Confirming High-Valent Iron as Highly Active Species of Water Oxidation on the Fe, V-Coupled Bimetallic Electrocatalyst: In Situ Analysis of X-ray Absorption and Mössbauer Spectroscopy",
@@ -229,7 +236,8 @@ const publications = [
     "locator": "12206–12213",
     "credit": "Co-first author",
     "doi": "10.1021/jacs.3c02288",
-    "publishedOnline": "2023-05-25"
+    "publishedOnline": "2023-05-25",
+    "summary": "In situ X-ray absorption and Mössbauer spectroscopy detect Fe⁴⁺ in the Fe–V catalyst, but not in the iron-only control, during oxygen evolution. DFT links Fe–V coupling to a lower theoretical overpotential."
   },
   {
     "title": "What is the Real Origin of the Activity of Fe–N–C Electrocatalysts in the O₂ Reduction Reaction? Critical Roles of Coordinating Pyrrolic N and Axially Adsorbing Species",
@@ -250,7 +258,7 @@ const publications = [
     "credit": "First author",
     "doi": "10.1021/jacs.2c08743",
     "publishedOnline": "2022-09-22",
-    "summary": "Constant-potential simulations clarify why axial adsorbates and nitrogen coordination matter for Fe–N–C oxygen reduction."
+    "summary": "Constant-potential DFT across 13 Fe–N–C models linked nitrogen coordination and axial adsorption to changes in the active site, explaining why oxygen reduction activity depends on pH."
   },
   {
     "title": "Understanding the role of axial O in CO₂ electroreduction on NiN₄ single-atom catalysts via simulations in realistic electrochemical environment",
@@ -269,7 +277,8 @@ const publications = [
     "locator": "23515–23521",
     "credit": "First author",
     "doi": "10.1039/D1TA07791K",
-    "publishedOnline": "2021-10-09"
+    "publishedOnline": "2021-10-09",
+    "summary": "Explicit-solvent ab initio molecular dynamics and free-energy sampling show how axial oxygen promotes charge transfer and CO₂ activation on NiN₄ single-atom sites, clarifying the role of out-of-plane coordination."
   }
 ];
 

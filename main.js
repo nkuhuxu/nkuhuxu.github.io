@@ -43,7 +43,7 @@ function renderProfileLinks() {
   });
 }
 
-function renderPaper(paper, index, showNote) {
+function renderPaper(paper, showSummary) {
   const item = node("li", "publication");
   const title = node("div", "papertitle", paper.title);
   const rest = node("div", "paper_rest");
@@ -60,28 +60,9 @@ function renderPaper(paper, index, showNote) {
   const links = [link("Paper", "https://doi.org/" + paper.doi)];
   if (paper.code) links.push(link("Code", paper.code));
 
-  const detail = node("div", "abstract-container detail-container");
-  if (showNote && paper.summary) {
-    const button = node("button", "abstract-toggle detail-toggle", "Research note");
-    const content = node("div", "abstract-content detail-content");
-    content.id = "research-note-" + index;
-    content.hidden = true;
-    content.append(node("p", "", paper.summary));
-    button.type = "button";
-    button.setAttribute("aria-controls", content.id);
-    button.setAttribute("aria-expanded", "false");
-    button.addEventListener("click", () => {
-      content.hidden = !content.hidden;
-      button.setAttribute("aria-expanded", String(!content.hidden));
-      button.textContent = content.hidden ? "Research note" : "Hide research note";
-    });
-    detail.append(content);
-    links.push(button);
-  }
-
   rest.append(appendLinks(node("span", "paper-links"), links));
   item.append(title, rest);
-  if (detail.childElementCount) item.append(detail);
+  if (showSummary && paper.summary) item.append(node("p", "paper-summary", paper.summary));
   item.append(node("div", "paper_bottom_space"));
   return item;
 }
@@ -89,12 +70,12 @@ function renderPaper(paper, index, showNote) {
 function renderPublications() {
   const selected = document.getElementById("selected-papers-list");
   if (selected) {
-    getSelectedPublications().forEach((paper, index) => selected.append(renderPaper(paper, index, false)));
+    getSelectedPublications().forEach(paper => selected.append(renderPaper(paper, false)));
   }
   const full = document.getElementById("publications-list");
   if (full) {
-    const showNotes = document.body.dataset.page === "publications";
-    getPublications().forEach((paper, index) => full.append(renderPaper(paper, index, showNotes)));
+    const showSummaries = document.body.dataset.page === "publications";
+    getPublications().forEach(paper => full.append(renderPaper(paper, showSummaries)));
   }
 }
 
