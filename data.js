@@ -71,7 +71,7 @@ const publications = [
     "credit": "Co-first author",
     "doi": "10.1002/anie.202523272",
     "publishedOnline": "2026-01-19",
-    "summary": "Co single atoms shift the potential of zero charge and reorient interfacial water around Pd. This rearrangement lowers the barrier to *OH hydrogenation, accelerating oxygen reduction in Zn–methanol–air batteries."
+    "summary": "A composite catalyst containing PdCo alloy nanoparticles shifts the potential of zero charge to more negative values, reorienting interfacial water from H-down to O-down and lowering the barrier to *OH hydrogenation during oxygen reduction."
   },
   {
     "title": "Constant-Potential MD with Neural Network Potentials Reveals Cation Effects on CO₂ Reduction at Au-Water Interfaces",
