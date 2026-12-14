@@ -5,19 +5,30 @@
   const ctx = canvas?.getContext("2d");
   if (!ctx) return;
 
+  const art = canvas.parentElement;
+  const portrait = art.querySelector(".profile-photo");
+  const hero = art.closest(".profile-section");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const light = ["#244d39", "#2d6143", "#3b754d", "#548b56", "#729e5b", "#92af61", "#b4bf6b", "#d2ce7f", "#e8d997"];
-  const dark = ["#1c3629", "#274c36", "#346141", "#48754a", "#608754", "#7e9858", "#9eac62", "#b8b66e", "#d1c484"];
+  // Moss, weathered rock, and highlights sampled from the portrait's hillside.
+  const moss = ["#3c492e", "#48573f", "#57674a", "#5e6f4f", "#667658", "#6d7e5f", "#7c8b5e", "#8e9d6b"];
+  const palette = [...moss, "#646758", "#828572", "#999a8c"];
   const gusts = [];
-  const reach = 40;
+  const reach = 48;
   const lifetime = 690;
   let patches = [];
   let lastPoint = null;
   let frame = 0;
 
+  function smooth(value) {
+    const t = Math.max(0, Math.min(1, value));
+    return t * t * (3 - 2 * t);
+  }
+
   function plant() {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
+    const photo = portrait.getBoundingClientRect();
+    const photoLeft = photo.left - canvas.getBoundingClientRect().left;
     const scale = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -30,38 +41,39 @@
       return seed / 4294967296;
     }
 
-    patches = Array.from({ length: light.length * 3 }, () => []);
-    const count = Math.round(width * height / 2.35);
+    patches = Array.from({ length: palette.length * 3 }, () => []);
+    const count = Math.round(width * height / 3.15);
     for (let i = 0; i < count; i++) {
       const x = random() * width;
       const y = random() * height;
-      const u = x / width;
+      const u = (x - photoLeft) / photo.width;
       const v = y / height;
-      const bottom = height * (0.74 + 0.17 * Math.sin(Math.PI * u) + 0.048 * Math.sin(17 * u));
-      const edge = Math.min(x - 10, width - x - 18, y - 11, bottom - y);
-      if (random() > Math.min(1, 0.35 + edge / 7)) continue;
+      const weight = smooth((x - 4) / (photoLeft + 16));
+      const top = height * (0.12 + 0.34 * (1 - weight)) + 4 * Math.sin(12 * u);
+      const bottom = height * (0.63 + 0.26 * weight) + 7 * Math.sin(3.9 * u) + 4 * Math.sin(13 * u);
+      const edge = smooth((y - top + 3) / 13) * smooth((bottom - y) / 25);
+      if (random() > edge * (0.32 + 0.68 * weight)) continue;
 
-      // Soft pockets of shadow and sunlight, without a filled rectangle behind them.
-      const sun = Math.exp(-((u - 0.24 - 0.13 * v) ** 2 / 0.05 + (v - 0.34) ** 2 / 0.23));
-      const shade = Math.exp(-((u - 0.65) ** 2 / 0.052 + (v - 0.38) ** 2 / 0.1));
-      const mottling = 0.1 * Math.sin(18 * u + 12 * v) + 0.07 * Math.sin(38 * u - 15 * v);
-      const exposure = 0.56 + 0.38 * sun - 0.48 * shade + mottling;
+      const sun = Math.exp(-((u - 0.53) ** 2 / 0.21 + (v - 0.56) ** 2 / 0.23));
+      const mottling = 0.12 * Math.sin(6 * u - 8 * v) + 0.08 * Math.sin(24 * u + 14 * v);
+      const exposure = 0.38 + 0.28 * sun + mottling;
       const depth = Math.floor(i * 3 / count);
-      const length = (2.8 + 13.5 * random() ** 1.65) * (0.85 + 0.1 * depth);
-      const lean = length * (0.42 + 0.36 * Math.sin(9 * u + 5 * v) + 0.84 * (random() - 0.5));
-      const color = Math.max(0, Math.min(light.length - 1, Math.floor(8.5 * exposure + 2.8 * (random() - 0.5))));
-      patches[depth * light.length + color].push({
-        x, y, length, lean, width: 0.19 + 0.61 * random() ** 1.55
+      const length = (3 + 15 * random() ** 1.5) * (0.71 + 0.18 * depth + 0.18 * weight);
+      const lean = length * (0.54 + 0.24 * Math.sin(7 * u + 5 * v) + 0.78 * (random() - 0.5));
+      const green = Math.max(0, Math.min(moss.length - 1, Math.floor(8 * exposure + 3.1 * (random() - 0.5))));
+      const stone = 0.24 * (1 - smooth((v - 0.21) / 0.53));
+      const color = random() < stone ? moss.length + Math.floor(3 * random()) : green;
+      patches[depth * palette.length + color].push({
+        x, y, length, lean, width: 0.23 + 0.75 * random() ** 1.55
       });
     }
+    art.classList.add("has-meadow");
     resetGusts();
   }
 
   function paint(now) {
     frame = 0;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const palette = document.documentElement.dataset.theme === "dark" ? dark : light;
-
     while (gusts.length && now - gusts[0].time >= lifetime) gusts.shift();
     for (const gust of gusts) {
       const age = Math.max(0, now - gust.time);
@@ -107,11 +119,15 @@
     requestPaint();
   }
 
-  canvas.addEventListener("pointermove", (event) => {
+  hero.addEventListener("pointermove", (event) => {
     if (reducedMotion.matches || event.pointerType === "touch") return;
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
+    if (x < 0 || x > rect.width || y < 0 || y > rect.height) {
+      lastPoint = null;
+      return;
+    }
     const dx = lastPoint ? x - lastPoint.x : event.movementX;
     const dy = lastPoint ? y - lastPoint.y : event.movementY;
     lastPoint = { x, y };
@@ -131,9 +147,8 @@
     requestPaint();
   }, { passive: true });
 
-  canvas.addEventListener("pointerleave", () => { lastPoint = null; });
+  hero.addEventListener("pointerleave", () => { lastPoint = null; });
   reducedMotion.addEventListener("change", resetGusts);
   document.addEventListener("visibilitychange", resetGusts);
-  new MutationObserver(requestPaint).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   new ResizeObserver(plant).observe(canvas);
 })();
