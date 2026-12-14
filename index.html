@@ -67,6 +67,10 @@
 
     .profile-art {
       --meadow-spread: clamp(176px, 23vw, 290px);
+      --meadow-right: clamp(0px, calc((100vw - 848px) / 2), 134px);
+      --meadow-edge: 19px;
+      --meadow-join: 34px;
+      --meadow-rise: 57px;
       position: relative;
       flex-shrink: 0;
       width: 162px;
@@ -87,17 +91,20 @@
       display: block;
       position: absolute;
       z-index: 0;
-      top: calc(100% - 34px);
-      right: -19px;
-      width: calc(100% + var(--meadow-spread));
-      height: 134px;
+      top: calc(100% - var(--meadow-join) - var(--meadow-rise));
+      right: calc(-1 * (var(--meadow-edge) + var(--meadow-right)));
+      width: calc(100% + var(--meadow-spread) + var(--meadow-right));
+      height: calc(134px + var(--meadow-rise));
       pointer-events: none;
     }
 
     .profile-art.has-meadow .profile-photo {
-      mask-image: linear-gradient(to bottom, #000 0 calc(100% - 26px),
-        rgb(0 0 0 / 90%) calc(100% - 20px), rgb(0 0 0 / 42%) calc(100% - 9px),
-        transparent calc(100% - 1px));
+      mask-image:
+        linear-gradient(to bottom, #000 0 calc(100% - 26px),
+          rgb(0 0 0 / 90%) calc(100% - 20px), rgb(0 0 0 / 42%) calc(100% - 9px), transparent calc(100% - 1px)),
+        linear-gradient(to bottom, #000 46%, transparent 68%),
+        linear-gradient(to right, transparent, #000 7px calc(100% - 12px), transparent);
+      mask-composite: intersect, add, add;
     }
 
     @media print {
@@ -231,6 +238,8 @@
       }
 
       .profile-art {
+        --meadow-join: 30px;
+        --meadow-rise: clamp(35px, 6.6vw, 51px);
         width: 152px;
         margin: 20px 0 49px;
       }
@@ -240,12 +249,11 @@
       }
 
       .portrait-meadow {
-        top: calc(100% - 30px);
         right: auto;
         left: 50%;
         transform: translateX(-53%);
         width: min(246px, calc(100vw - 36px));
-        height: 91px;
+        height: calc(91px + var(--meadow-rise));
       }
     }
 
@@ -305,7 +313,7 @@
   <script src="utils.js"></script>
   <script src="main.js?v=20261210-funding"></script>
   <script src="publication-figures.js"></script>
-  <script src="meadow.js?v=20261214-crayon" defer></script>
+  <script src="meadow.js?v=20261214-contour" defer></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5758ccdf48974dd7adb28927a65b3a88"}'></script>
   <!-- End Cloudflare Web Analytics -->

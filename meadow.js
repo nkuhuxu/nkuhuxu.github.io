@@ -32,9 +32,15 @@
     const photo = portrait.getBoundingClientRect();
     const box = canvas.getBoundingClientRect();
     const bio = biography.getBoundingClientRect();
+    const sizing = getComputedStyle(art);
+    const photoTop = photo.top - box.top;
     const photoLeft = photo.left - box.left;
     const photoRight = photo.right - box.left;
-    const textEdge = bio.right <= photo.left ? bio.right - box.left : -64;
+    const besideText = bio.right <= photo.left;
+    const textEdge = besideText ? bio.right - box.left : -64;
+    const foregroundTop = photo.bottom - box.top - parseFloat(sizing.getPropertyValue("--meadow-join"));
+    const foregroundWidth = besideText ? Math.round(photoRight + parseFloat(sizing.getPropertyValue("--meadow-edge"))) : width;
+    const foregroundHeight = Math.round(height - foregroundTop);
     const scale = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -48,22 +54,27 @@
     }
 
     patches = Array.from({ length: palette.length * opacities.length * 3 }, () => []);
-    const count = Math.round(width * height / 2.05);
+    function mark(depth, tone, color, x, y, length, lean, width) {
+      const batch = (depth * opacities.length + tone) * palette.length + color;
+      patches[batch].push({ x, y, length, lean, width });
+    }
+
+    const count = Math.round(foregroundWidth * foregroundHeight / 2.05);
     for (let i = 0; i < count; i++) {
-      const x = random() * width;
-      const y = random() * height;
+      const x = random() * foregroundWidth;
+      const y = random() * foregroundHeight;
       const u = (x - photoLeft) / photo.width;
-      const v = y / height;
+      const v = y / foregroundHeight;
       // Follow the slope down to the left. Thin the actual marks at the edge.
       const along = Math.min(1.02, x / photoRight);
-      const centre = height * (0.86 - 0.52 * along) - 4 * Math.sin(8 * along) + 4 * Math.sin(3 * along + 0.6);
-      const span = height * (0.07 + 0.24 * smooth((along - 0.12) / 0.72));
+      const centre = foregroundHeight * (0.86 - 0.52 * along) - 4 * Math.sin(8 * along) + 4 * Math.sin(3 * along + 0.6);
+      const span = foregroundHeight * (0.07 + 0.24 * smooth((along - 0.12) / 0.72));
       const fringe = 5 * Math.sin(27 * along + 9 * v) + 4 * Math.sin(49 * along - 13 * v);
       const hillside = smooth((span + fringe - Math.abs(y - centre)) / 21);
       const overlap = smooth((x - photoLeft + 5) / 22) * smooth((photoRight - x + 7) / 20);
       const join = 0.72 * overlap * Math.exp(-((y - 33) ** 2) / 144);
       const density = (0.09 + 0.91 * smooth((x - 12) / (photoLeft + 14))) *
-        smooth((x - 9) / 55) * smooth((width - x - 13) / 25) * smooth((y - 8) / 15);
+        smooth((x - 9) / 55) * smooth((foregroundWidth - x - 13) / 25) * smooth((y - 8) / 15);
       if (random() > Math.max(hillside, join) * density) continue;
 
       // Low-frequency colour patches give short wax marks a dappled, leafy shadow.
@@ -74,7 +85,7 @@
       const exposure = 0.44 + 0.35 * sun + 0.37 * rim - 0.37 * shade + mottling;
       const depth = Math.floor(i * 3 / count);
       const fleck = depth === 2 && random() < 0.24;
-      const shorterEdge = 0.73 + 0.27 * smooth((width - x - 12) / 28);
+      const shorterEdge = 0.73 + 0.27 * smooth((foregroundWidth - x - 12) / 28);
       const length = (fleck ? 0.9 + 3.1 * random() : 2.3 + 14 * random() ** 1.55) * (0.72 + 0.39 * along) * shorterEdge;
       const lean = length * (0.77 + 0.31 * Math.sin(7 * u - 5 * v) + 0.65 * (random() - 0.5));
       const grain = Math.max(0, Math.min(crayon.length - 1,
@@ -85,11 +96,42 @@
       const transition = 30 + 6 * Math.sin(y * 0.13) + 4 * Math.sin(y * 0.07);
       const emphasis = smooth((x - textEdge - 11) / transition);
       const tone = Math.min(opacities.length - 1, Math.floor((opacities.length - 1) * emphasis + random()));
-      const batch = (depth * opacities.length + tone) * palette.length + color;
-      patches[batch].push({
-        x, y, length, lean, width: fleck ? 0.27 : 0.19 + 0.72 * random() ** 1.5
-      });
+      mark(depth, tone, color, x, y + foregroundTop, length, lean, fleck ? 0.27 : 0.19 + 0.72 * random() ** 1.5);
     }
+
+    // Continue the visible ridge out of the photo; shorter marks sit higher and farther away.
+    function continueRidge(side, extent) {
+      const right = side === 1;
+      const edgeX = right ? photoRight : photoLeft;
+      const samples = Math.round((extent + 18) * photo.height / (right ? 2.24 : 3.65));
+      for (let i = 0; i < samples; i++) {
+        const distance = random() * (extent + 18) - 18;
+        const x = edgeX + side * distance;
+        const t = Math.max(0, distance / extent);
+        const level = (right ? 0.48 : 0.37) + 0.81 * random();
+        const y = photoTop + photo.height * level;
+        const ridge = right ? 0.498 + 0.15 * t + 0.019 * Math.sin(6 * t) : 0.55 - 0.13 * t + 0.021 * Math.sin(7 * t);
+        const foot = (right ? 1.22 + 0.025 * t : 1.06 - 0.12 * t) + 0.028 * Math.sin(10 * t);
+        const silhouette = smooth((level - ridge + 0.015 * Math.sin(t * 42)) / 0.08) * smooth((foot - level) / 0.17);
+        const fray = smooth((distance + 18) / 16) * (1 - smooth((t - 0.19) / 0.81)) * smooth(y / 9);
+        const clumps = 0.7 + 0.15 * Math.sin(18 * t + 18 * level) + 0.15 * Math.sin(36 * t - 26 * level);
+        if (random() > silhouette * fray * clumps * (right ? 1 : 0.68)) continue;
+
+        const foreground = smooth((level - ridge) / (foot - ridge));
+        const length = (1.25 + (3.4 + 9 * foreground) * random() ** 1.55) * (1 - 0.24 * t);
+        const lean = length * (0.6 + 0.41 * Math.sin(level * 12 - t * 6) + 0.65 * (random() - 0.5));
+        const sunlight = 0.44 + 0.27 * Math.sin(8 * t - 11 * level) + 0.15 * Math.sin(17 * t + 19 * level);
+        const grain = Math.max(0, Math.min(crayon.length - 1, Math.floor(9.8 * sunlight + 2.8 * (random() - 0.5))));
+        const fromPhoto = 0.84 * (1 - smooth((distance - 3) / 31)) * (1 - 0.56 * foreground);
+        const color = random() < fromPhoto ? crayon.length + Math.floor(3 * random()) : grain;
+        const tone = right ? 4 : besideText ? (x > textEdge + 16 ? 1 : 0) : 2;
+        mark(Math.floor(3 * i / samples), tone, color, x, y, length, lean,
+          0.15 + (0.33 + 0.36 * foreground) * random() ** 1.4);
+      }
+    }
+
+    continueRidge(1, Math.max(6, width - photoRight - 8));
+    continueRidge(-1, Math.min(136, photoLeft - 5));
     art.classList.add("has-meadow");
     resetGusts();
   }
@@ -160,7 +202,7 @@
     requestPaint();
   }
 
-  hero.addEventListener("pointermove", (event) => {
+  document.addEventListener("pointermove", (event) => {
     if (reducedMotion.matches || event.pointerType === "touch") return;
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -188,7 +230,7 @@
     requestPaint();
   }, { passive: true });
 
-  hero.addEventListener("pointerleave", () => { lastPoint = null; });
+  document.documentElement.addEventListener("pointerleave", () => { lastPoint = null; });
   reducedMotion.addEventListener("change", resetGusts);
   document.addEventListener("visibilitychange", resetGusts);
   refreshPaperInk();
