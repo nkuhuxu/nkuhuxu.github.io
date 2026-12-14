@@ -26,7 +26,8 @@
   const palette = [...crayon, ...moss, ...softCrayon, ...hillsInk];
   const ridgeWash = document.createElement("canvas");
   const washCtx = ridgeWash.getContext("2d");
-  const opacities = [1, 0.33, 0.62, 0.85, 1];
+  const inkStrengths = [0.08, 0.15, 0.22, 0.32, 0.47, 0.64, 0.81, 1];
+  const fullInk = inkStrengths.length - 1;
   const gusts = [];
   const reach = 48;
   const lifetime = 690;
@@ -78,10 +79,19 @@
       return seed / 4294967296;
     }
 
-    patches = Array.from({ length: palette.length * opacities.length * 3 }, () => []);
+    patches = Array.from({ length: palette.length * inkStrengths.length * 3 }, () => []);
     function mark(depth, tone, color, x, y, length, lean, width) {
-      const batch = (depth * opacities.length + tone) * palette.length + color;
+      const batch = (depth * inkStrengths.length + tone) * palette.length + color;
       patches[batch].push({ x, y, length, lean, width });
+    }
+
+    function leftTone(x, y, grain) {
+      const distance = x - textEdge;
+      // Follow a loose, irregular contour across the margin, with faint ink under the text.
+      const nearText = 0.9 * smooth((distance + 112) / 116);
+      const edge = 7 + 10 * Math.sin(y * 0.068) + 5 * Math.sin(y * 0.13 + 0.8);
+      const openSlope = smooth((distance - edge) / (68 + 9 * Math.cos(y * 0.054)));
+      return Math.min(fullInk, Math.floor(nearText + (fullInk - nearText) * openSlope + grain));
     }
 
     const count = Math.round(foregroundWidth * foregroundHeight / 2.05);
@@ -122,11 +132,10 @@
       const pigment = random();
       const color = pigment < fromPhoto ? crayon.length + Math.floor(moss.length * random()) :
         (pigment - fromPhoto) / (1 - fromPhoto) < markedArea * 0.96 ? softStart + grain : grain;
-      // Only marks close to the biography are pale; the outer contour has no opacity mask.
-      const transition = 30 + 6 * Math.sin(y * 0.13) + 4 * Math.sin(y * 0.07);
-      const emphasis = smooth((x - textEdge - 11) / transition);
-      const tone = Math.min(opacities.length - 1, Math.floor((opacities.length - 1) * emphasis + random()));
-      mark(depth, tone, color, x, y + foregroundTop, length, lean, fleck ? 0.27 : 0.19 + 0.72 * random() ** 1.5);
+      const toneJitter = random();
+      const rootY = y + foregroundTop;
+      const tone = besideText ? leftTone(x, rootY, toneJitter) : fullInk;
+      mark(depth, tone, color, x, rootY, length, lean, fleck ? 0.27 : 0.19 + 0.72 * random() ** 1.5);
     }
 
     // Continue the visible ridge out of the photo; shorter marks sit higher and farther away.
@@ -141,7 +150,9 @@
         const level = (right ? 0.48 : 0.37) + 0.81 * random();
         const y = photoTop + photo.height * level;
         const ridge = right ? 0.507 + ridgeFall(t) : 0.55 - 0.13 * t + 0.021 * Math.sin(7 * t);
-        const foot = (right ? 1.22 + 0.025 * t : 1.06 - 0.12 * t) + 0.028 * Math.sin(10 * t);
+        // A low shoulder in the middle of the left slope lets scattered tufts link the two banks.
+        const shoulder = !right && besideText ? 0.29 * Math.sin(Math.PI * t) ** 1.2 : 0;
+        const foot = (right ? 1.22 + 0.025 * t : 1.06 - 0.12 * t) + shoulder + 0.028 * Math.sin(10 * t);
         const silhouette = smooth((level - ridge + 0.015 * Math.sin(t * 42)) / 0.08) * smooth((foot - level) / 0.17);
         const fray = smooth((distance + 18) / 16) * (1 - smooth((t - 0.19) / 0.81)) * smooth(y / 9);
         const clumps = 0.7 + 0.15 * Math.sin(18 * t + 18 * level) + 0.15 * Math.sin(36 * t - 26 * level);
@@ -163,14 +174,14 @@
         } else if (pigment < 0.84 * (1 - smooth((distance - 3) / 31)) * (1 - 0.56 * foreground)) {
           color = crayon.length + Math.floor(moss.length * random());
         }
-        const tone = right ? 4 : besideText ? (x > textEdge + 16 ? 1 : 0) : 2;
+        const tone = right ? fullInk : besideText ? leftTone(x, y, pigment) : 5;
         mark(Math.floor(3 * i / samples), tone, color, x, y, length, lean,
           0.15 + (0.33 + 0.36 * foreground) * random() ** 1.4);
       }
     }
 
     continueRidge(1, rightExtent);
-    continueRidge(-1, Math.min(136, photoLeft - 5));
+    continueRidge(-1, Math.min(besideText ? 183 : 136, photoLeft - 5));
 
     // A short, textured underpainting continues the photograph behind the first moving blades.
     // It ends well before the frayed outer edge, which remains individual strokes.
@@ -214,15 +225,15 @@
 
   function refreshPaperInk() {
     const paper = getComputedStyle(document.documentElement).getPropertyValue("--bg-color").trim();
-    // Mix faint pigment with the page colour so overlapping marks cannot darken the text area.
-    paperInk = palette.map((pigment) => {
-      const rgb = [1, 3, 5].map((i) => {
-        const background = parseInt(paper.slice(i, i + 2), 16);
+    // Premix the tint with the page colour: overlapped faint leaves stay faint.
+    const background = [1, 3, 5].map((i) => parseInt(paper.slice(i, i + 2), 16));
+    paperInk = inkStrengths.map((strength) => strength === 1 ? palette : palette.map((pigment) => {
+      const rgb = [1, 3, 5].map((i, channel) => {
         const ink = parseInt(pigment.slice(i, i + 2), 16);
-        return Math.round(0.85 * background + 0.15 * ink);
+        return Math.round(background[channel] + strength * (ink - background[channel]));
       });
       return `rgb(${rgb.join(",")})`;
-    });
+    }));
     requestPaint();
   }
 
@@ -238,9 +249,8 @@
 
     for (const [index, patch] of patches.entries()) {
       if (!patch.length) continue;
-      const tone = Math.floor(index / palette.length) % opacities.length;
-      ctx.fillStyle = (tone === 0 ? paperInk : palette)[index % palette.length];
-      ctx.globalAlpha = opacities[tone];
+      const tone = Math.floor(index / palette.length) % inkStrengths.length;
+      ctx.fillStyle = paperInk[tone][index % palette.length];
       ctx.beginPath();
       for (const blade of patch) {
         const { x, y, length, lean, width } = blade;
@@ -265,7 +275,6 @@
       }
       ctx.fill();
     }
-    ctx.globalAlpha = 1;
     if (gusts.length) requestPaint();
   }
 
