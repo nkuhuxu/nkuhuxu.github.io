@@ -8,14 +8,16 @@
   const art = canvas.parentElement;
   const portrait = art.querySelector(".profile-photo");
   const hero = art.closest(".profile-section");
+  const biography = hero.querySelector(".profile-text");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  // Moss, weathered rock, and highlights sampled from the portrait's hillside.
-  const moss = ["#3c492e", "#48573f", "#57674a", "#5e6f4f", "#667658", "#6d7e5f", "#7c8b5e", "#8e9d6b"];
-  const palette = [...moss, "#646758", "#828572", "#999a8c"];
+  const crayon = ["#165632", "#1d6c3d", "#2a8046", "#45934b", "#6ea646", "#91b74f", "#b4c65b", "#cdd368", "#e0d87e", "#eee2a4"];
+  const palette = [...crayon, "#42573b", "#657953", "#86925f"];
+  const opacities = [1, 0.33, 0.62, 0.85, 1];
   const gusts = [];
   const reach = 48;
   const lifetime = 690;
   let patches = [];
+  let paperInk = [];
   let lastPoint = null;
   let frame = 0;
 
@@ -28,7 +30,11 @@
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
     const photo = portrait.getBoundingClientRect();
-    const photoLeft = photo.left - canvas.getBoundingClientRect().left;
+    const box = canvas.getBoundingClientRect();
+    const bio = biography.getBoundingClientRect();
+    const photoLeft = photo.left - box.left;
+    const photoRight = photo.right - box.left;
+    const textEdge = bio.right <= photo.left ? bio.right - box.left : -64;
     const scale = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -41,34 +47,65 @@
       return seed / 4294967296;
     }
 
-    patches = Array.from({ length: palette.length * 3 }, () => []);
-    const count = Math.round(width * height / 3.15);
+    patches = Array.from({ length: palette.length * opacities.length * 3 }, () => []);
+    const count = Math.round(width * height / 2.05);
     for (let i = 0; i < count; i++) {
       const x = random() * width;
       const y = random() * height;
       const u = (x - photoLeft) / photo.width;
       const v = y / height;
-      const weight = smooth((x - 4) / (photoLeft + 16));
-      const top = height * (0.12 + 0.34 * (1 - weight)) + 4 * Math.sin(12 * u);
-      const bottom = height * (0.63 + 0.26 * weight) + 7 * Math.sin(3.9 * u) + 4 * Math.sin(13 * u);
-      const edge = smooth((y - top + 3) / 13) * smooth((bottom - y) / 25);
-      if (random() > edge * (0.32 + 0.68 * weight)) continue;
+      // Follow the slope down to the left. Thin the actual marks at the edge.
+      const along = Math.min(1.02, x / photoRight);
+      const centre = height * (0.86 - 0.52 * along) - 4 * Math.sin(8 * along) + 4 * Math.sin(3 * along + 0.6);
+      const span = height * (0.07 + 0.24 * smooth((along - 0.12) / 0.72));
+      const fringe = 5 * Math.sin(27 * along + 9 * v) + 4 * Math.sin(49 * along - 13 * v);
+      const hillside = smooth((span + fringe - Math.abs(y - centre)) / 21);
+      const overlap = smooth((x - photoLeft + 5) / 22) * smooth((photoRight - x + 7) / 20);
+      const join = 0.72 * overlap * Math.exp(-((y - 33) ** 2) / 144);
+      const density = (0.09 + 0.91 * smooth((x - 12) / (photoLeft + 14))) *
+        smooth((x - 9) / 55) * smooth((width - x - 13) / 25) * smooth((y - 8) / 15);
+      if (random() > Math.max(hillside, join) * density) continue;
 
-      const sun = Math.exp(-((u - 0.53) ** 2 / 0.21 + (v - 0.56) ** 2 / 0.23));
-      const mottling = 0.12 * Math.sin(6 * u - 8 * v) + 0.08 * Math.sin(24 * u + 14 * v);
-      const exposure = 0.38 + 0.28 * sun + mottling;
+      // Low-frequency colour patches give short wax marks a dappled, leafy shadow.
+      const sun = Math.exp(-((u - 0.22 - 0.16 * v) ** 2 / 0.115 + (v - 0.56) ** 2 / 0.14));
+      const rim = Math.exp(-((u - 0.91) ** 2 / 0.03 + (v - 0.61) ** 2 / 0.078));
+      const shade = Math.exp(-((u - 0.61) ** 2 / 0.058 + (v - 0.36) ** 2 / 0.095));
+      const mottling = 0.12 * Math.sin(10 * u + 10 * v) + 0.09 * Math.sin(24 * u - 15 * v);
+      const exposure = 0.44 + 0.35 * sun + 0.37 * rim - 0.37 * shade + mottling;
       const depth = Math.floor(i * 3 / count);
-      const length = (3 + 15 * random() ** 1.5) * (0.71 + 0.18 * depth + 0.18 * weight);
-      const lean = length * (0.54 + 0.24 * Math.sin(7 * u + 5 * v) + 0.78 * (random() - 0.5));
-      const green = Math.max(0, Math.min(moss.length - 1, Math.floor(8 * exposure + 3.1 * (random() - 0.5))));
-      const stone = 0.24 * (1 - smooth((v - 0.21) / 0.53));
-      const color = random() < stone ? moss.length + Math.floor(3 * random()) : green;
-      patches[depth * palette.length + color].push({
-        x, y, length, lean, width: 0.23 + 0.75 * random() ** 1.55
+      const fleck = depth === 2 && random() < 0.24;
+      const shorterEdge = 0.73 + 0.27 * smooth((width - x - 12) / 28);
+      const length = (fleck ? 0.9 + 3.1 * random() : 2.3 + 14 * random() ** 1.55) * (0.72 + 0.39 * along) * shorterEdge;
+      const lean = length * (0.77 + 0.31 * Math.sin(7 * u - 5 * v) + 0.65 * (random() - 0.5));
+      const grain = Math.max(0, Math.min(crayon.length - 1,
+        Math.floor(9.4 * exposure + (fleck ? 2.4 : 0) + 2.6 * (random() - 0.5))));
+      const fromPhoto = 0.79 * overlap * (1 - smooth((y - 20) / 33));
+      const color = random() < fromPhoto ? crayon.length + Math.floor(3 * random()) : grain;
+      // Only marks close to the biography are pale; the outer contour has no opacity mask.
+      const transition = 30 + 6 * Math.sin(y * 0.13) + 4 * Math.sin(y * 0.07);
+      const emphasis = smooth((x - textEdge - 11) / transition);
+      const tone = Math.min(opacities.length - 1, Math.floor((opacities.length - 1) * emphasis + random()));
+      const batch = (depth * opacities.length + tone) * palette.length + color;
+      patches[batch].push({
+        x, y, length, lean, width: fleck ? 0.27 : 0.19 + 0.72 * random() ** 1.5
       });
     }
     art.classList.add("has-meadow");
     resetGusts();
+  }
+
+  function refreshPaperInk() {
+    const paper = getComputedStyle(document.documentElement).getPropertyValue("--bg-color").trim();
+    // Mix faint pigment with the page colour so overlapping marks cannot darken the text area.
+    paperInk = palette.map((pigment) => {
+      const rgb = [1, 3, 5].map((i) => {
+        const background = parseInt(paper.slice(i, i + 2), 16);
+        const ink = parseInt(pigment.slice(i, i + 2), 16);
+        return Math.round(0.85 * background + 0.15 * ink);
+      });
+      return `rgb(${rgb.join(",")})`;
+    });
+    requestPaint();
   }
 
   function paint(now) {
@@ -81,7 +118,10 @@
     }
 
     for (const [index, patch] of patches.entries()) {
-      ctx.fillStyle = palette[index % palette.length];
+      if (!patch.length) continue;
+      const tone = Math.floor(index / palette.length) % opacities.length;
+      ctx.fillStyle = (tone === 0 ? paperInk : palette)[index % palette.length];
+      ctx.globalAlpha = opacities[tone];
       ctx.beginPath();
       for (const blade of patch) {
         const { x, y, length, lean, width } = blade;
@@ -106,6 +146,7 @@
       }
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
     if (gusts.length) requestPaint();
   }
 
@@ -150,5 +191,7 @@
   hero.addEventListener("pointerleave", () => { lastPoint = null; });
   reducedMotion.addEventListener("change", resetGusts);
   document.addEventListener("visibilitychange", resetGusts);
+  refreshPaperInk();
+  new MutationObserver(refreshPaperInk).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   new ResizeObserver(plant).observe(canvas);
 })();
