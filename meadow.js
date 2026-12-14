@@ -11,19 +11,43 @@
   const biography = hero.querySelector(".profile-text");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const crayon = ["#165632", "#1d6c3d", "#2a8046", "#45934b", "#6ea646", "#91b74f", "#b4c65b", "#cdd368", "#e0d87e", "#eee2a4"];
-  const palette = [...crayon, "#42573b", "#657953", "#86925f"];
+  const moss = ["#42573b", "#657953", "#86925f"];
+  const softCrayon = ["#53704f", "#5b7751", "#63814f", "#729057", "#829b5e", "#93a669", "#aab472", "#bdbd7b", "#ceca87", "#dbd59b"];
+  // Smoothed RGB samples from the right edge of the portrait's square crop.
+  const hillside = [
+    [0.509, [129, 143, 114]], [0.550, [68, 77, 75]], [0.607, [70, 82, 63]],
+    [0.634, [52, 64, 50]], [0.698, [85, 100, 68]], [0.760, [56, 67, 52]],
+    [0.822, [87, 99, 73]], [0.882, [113, 135, 85]], [0.915, [112, 107, 93]],
+    [0.950, [71, 79, 59]], [0.995, [119, 126, 102]]
+  ];
+  const hillsInk = hillside.map(([, rgb]) => "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join(""));
+  const softStart = crayon.length + moss.length;
+  const hillsStart = softStart + softCrayon.length;
+  const palette = [...crayon, ...moss, ...softCrayon, ...hillsInk];
+  const ridgeWash = document.createElement("canvas");
+  const washCtx = ridgeWash.getContext("2d");
   const opacities = [1, 0.33, 0.62, 0.85, 1];
   const gusts = [];
   const reach = 48;
   const lifetime = 690;
   let patches = [];
   let paperInk = [];
+  let washLeft = 0;
   let lastPoint = null;
   let frame = 0;
 
   function smooth(value) {
     const t = Math.max(0, Math.min(1, value));
     return t * t * (3 - 2 * t);
+  }
+
+  function ridgeFall(t) {
+    return 0.035 * t + 0.108 * t * t + 0.012 * Math.sin(5 * t) * smooth(t / 0.48);
+  }
+
+  function hillBand(level) {
+    const band = hillside.findIndex(([v]) => v >= level);
+    return band === -1 ? hillside.length - 1 : band;
   }
 
   function plant() {
@@ -41,6 +65,7 @@
     const foregroundTop = photo.bottom - box.top - parseFloat(sizing.getPropertyValue("--meadow-join"));
     const foregroundWidth = besideText ? Math.round(photoRight + parseFloat(sizing.getPropertyValue("--meadow-edge"))) : width;
     const foregroundHeight = Math.round(height - foregroundTop);
+    const rightExtent = Math.max(6, width - photoRight - 8);
     const scale = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -91,7 +116,12 @@
       const grain = Math.max(0, Math.min(crayon.length - 1,
         Math.floor(9.4 * exposure + (fleck ? 2.4 : 0) + 2.6 * (random() - 0.5))));
       const fromPhoto = 0.79 * overlap * (1 - smooth((y - 20) / 33));
-      const color = random() < fromPhoto ? crayon.length + Math.floor(3 * random()) : grain;
+      // Soften the intense stripe immediately below the portrait without washing out its strokes.
+      const markedArea = smooth((u - 0.07) / 0.20) * smooth((1.02 - u) / 0.21) *
+        smooth((v - 0.14) / 0.11) * smooth((0.64 - v) / 0.13);
+      const pigment = random();
+      const color = pigment < fromPhoto ? crayon.length + Math.floor(moss.length * random()) :
+        (pigment - fromPhoto) / (1 - fromPhoto) < markedArea * 0.96 ? softStart + grain : grain;
       // Only marks close to the biography are pale; the outer contour has no opacity mask.
       const transition = 30 + 6 * Math.sin(y * 0.13) + 4 * Math.sin(y * 0.07);
       const emphasis = smooth((x - textEdge - 11) / transition);
@@ -110,7 +140,7 @@
         const t = Math.max(0, distance / extent);
         const level = (right ? 0.48 : 0.37) + 0.81 * random();
         const y = photoTop + photo.height * level;
-        const ridge = right ? 0.498 + 0.15 * t + 0.019 * Math.sin(6 * t) : 0.55 - 0.13 * t + 0.021 * Math.sin(7 * t);
+        const ridge = right ? 0.507 + ridgeFall(t) : 0.55 - 0.13 * t + 0.021 * Math.sin(7 * t);
         const foot = (right ? 1.22 + 0.025 * t : 1.06 - 0.12 * t) + 0.028 * Math.sin(10 * t);
         const silhouette = smooth((level - ridge + 0.015 * Math.sin(t * 42)) / 0.08) * smooth((foot - level) / 0.17);
         const fray = smooth((distance + 18) / 16) * (1 - smooth((t - 0.19) / 0.81)) * smooth(y / 9);
@@ -122,16 +152,62 @@
         const lean = length * (0.6 + 0.41 * Math.sin(level * 12 - t * 6) + 0.65 * (random() - 0.5));
         const sunlight = 0.44 + 0.27 * Math.sin(8 * t - 11 * level) + 0.15 * Math.sin(17 * t + 19 * level);
         const grain = Math.max(0, Math.min(crayon.length - 1, Math.floor(9.8 * sunlight + 2.8 * (random() - 0.5))));
-        const fromPhoto = 0.84 * (1 - smooth((distance - 3) / 31)) * (1 - 0.56 * foreground);
-        const color = random() < fromPhoto ? crayon.length + Math.floor(3 * random()) : grain;
+        const pigment = random();
+        let color = grain;
+        if (right) {
+          const photoColor = 1 - smooth((distance - 6) / Math.min(39, Math.max(15, extent * 0.45)));
+          const vivid = smooth((distance - Math.min(36, extent * 0.32)) / Math.min(47, Math.max(16, extent * 0.55)));
+          const matchedBand = hillBand(level - ridgeFall(t) + 0.04 * (pigment - 0.5));
+          if (pigment < photoColor) color = hillsStart + matchedBand;
+          else if (pigment < 1 - vivid) color = softStart + grain;
+        } else if (pigment < 0.84 * (1 - smooth((distance - 3) / 31)) * (1 - 0.56 * foreground)) {
+          color = crayon.length + Math.floor(moss.length * random());
+        }
         const tone = right ? 4 : besideText ? (x > textEdge + 16 ? 1 : 0) : 2;
         mark(Math.floor(3 * i / samples), tone, color, x, y, length, lean,
           0.15 + (0.33 + 0.36 * foreground) * random() ** 1.4);
       }
     }
 
-    continueRidge(1, Math.max(6, width - photoRight - 8));
+    continueRidge(1, rightExtent);
     continueRidge(-1, Math.min(136, photoLeft - 5));
+
+    // A short, textured underpainting continues the photograph behind the first moving blades.
+    // It ends well before the frayed outer edge, which remains individual strokes.
+    washLeft = Math.floor(photoRight - 17);
+    const washReach = Math.min(65, Math.max(9, 0.57 * rightExtent));
+    ridgeWash.width = Math.ceil(photoRight - washLeft + washReach);
+    ridgeWash.height = height;
+    const image = washCtx.createImageData(ridgeWash.width, height);
+    const sunlitMoss = [135, 150, 96];
+    for (let x = 0; x < ridgeWash.width; x++) {
+      const distance = washLeft + x + 0.5 - photoRight;
+      const t = Math.max(0, distance / rightExtent);
+      const warmth = 0.67 * smooth((distance - 2) / (washReach * 0.8));
+      for (let y = 0; y < height; y++) {
+        const level = (y + 0.5 - photoTop) / photo.height - ridgeFall(t);
+        const ragged = (3.7 * Math.sin(level * 44 + t * 9) + 2.3 * Math.sin(level * 89 - t * 11)) * smooth(distance / 22);
+        const lateral = (1 - smooth((distance - washReach * 0.15 + ragged) / (washReach * 0.85))) *
+          smooth((distance + 17) / 13) * smooth((washReach - distance) / 10);
+        const top = smooth((level - 0.503 + 0.007 * Math.sin(t * 11)) / 0.036);
+        const bottom = smooth((1.079 - level + 0.026 * Math.sin(t * 9)) / 0.13);
+        const alpha = lateral * top * bottom;
+        if (alpha < 0.006) continue;
+
+        const band = hillBand(level);
+        const [before, low] = hillside[Math.max(0, band - 1)];
+        const [after, high] = hillside[band];
+        const mix = smooth((level - before) / (after - before || 1));
+        const grain = 5.5 * Math.sin(x * 0.21 + y * 0.55) + 3.5 * Math.sin(y * 0.84 - x * 0.35) + 13 * (random() - 0.5);
+        const i = 4 * (y * ridgeWash.width + x);
+        for (let ch = 0; ch < 3; ch++) {
+          const match = low[ch] + (high[ch] - low[ch]) * mix;
+          image.data[i + ch] = match + (sunlitMoss[ch] - match) * warmth + grain;
+        }
+        image.data[i + 3] = 255 * alpha;
+      }
+    }
+    washCtx.putImageData(image, 0, 0);
     art.classList.add("has-meadow");
     resetGusts();
   }
@@ -153,6 +229,7 @@
   function paint(now) {
     frame = 0;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (patches.length) ctx.drawImage(ridgeWash, washLeft, 0);
     while (gusts.length && now - gusts[0].time >= lifetime) gusts.shift();
     for (const gust of gusts) {
       const age = Math.max(0, now - gust.time);
