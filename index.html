@@ -63,12 +63,31 @@
       color: var(--secondary-color);
     }
 
-    .profile-photo {
+    .profile-art {
       flex-shrink: 0;
+      width: 162px;
+      margin: 8px 0 0;
+      isolation: isolate;
+    }
+
+    .profile-photo {
+      display: block;
+      position: relative;
+      z-index: 1;
       width: 160px;
       height: 160px;
-      margin-top: 8px;
       border: 1px solid #e5e7eb;
+    }
+
+    .portrait-meadow {
+      display: block;
+      width: calc(100% + 36px);
+      height: 84px;
+      margin: -18px -18px 0;
+    }
+
+    @media print {
+      .portrait-meadow { display: none; }
     }
 
     .homepage-section {
@@ -196,10 +215,22 @@
         text-align: center;
       }
 
-      .profile-photo {
-        margin-top: 0;
+      .profile-art {
+        width: 152px;
+        margin-top: 20px;
       }
 
+      .profile-art .profile-photo {
+        margin: 0 auto !important;
+      }
+
+      .portrait-meadow {
+        height: 62px;
+      }
+    }
+
+    @media screen and (max-width: 480px) {
+      .profile-art { width: 122px; }
     }
   </style>
 </head>
@@ -213,7 +244,10 @@
         <p class="bio">Starting from real experimental data, I explore applications of large language models in scientific discovery. I also use multiscale modeling, including first-principles calculations and machine-learning interatomic potentials, to study how electrocatalysts and their interfaces evolve under operating conditions.</p>
         <div class="profile-links" id="profile-links" aria-label="Academic profiles and contact"></div>
       </div>
-      <img class="profile-photo" src="figures/portrait.jpg" alt="Xu Hu" loading="eager" width="160" height="160" style="object-fit: cover">
+      <figure class="profile-art">
+        <img class="profile-photo" src="figures/portrait.jpg" alt="Xu Hu" loading="eager" width="160" height="160" style="object-fit: cover">
+        <canvas class="portrait-meadow" aria-hidden="true"></canvas>
+      </figure>
     </div>
 
     <div id="research-funding" class="homepage-section">
@@ -251,6 +285,7 @@
   <script src="utils.js"></script>
   <script src="main.js?v=20261210-funding"></script>
   <script src="publication-figures.js"></script>
+  <script src="meadow.js" defer></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5758ccdf48974dd7adb28927a65b3a88"}'></script>
   <!-- End Cloudflare Web Analytics -->
