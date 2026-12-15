@@ -87,6 +87,16 @@
       border: 1px solid #e5e7eb;
     }
 
+    .portrait-landscape {
+      position: absolute;
+      z-index: 0;
+      top: -20px;
+      left: -49px;
+      width: calc(100% + 49px + var(--meadow-edge) + var(--meadow-right));
+      height: calc(100% + 20px);
+      pointer-events: none;
+    }
+
     .portrait-meadow {
       display: block;
       position: absolute;
@@ -107,9 +117,18 @@
       mask-composite: intersect, add, add;
     }
 
+    .profile-art.has-landscape .profile-photo {
+      border-color: transparent;
+      mask-image:
+        linear-gradient(to bottom, transparent, rgb(0 0 0 / 78%) 11px, #000 21px calc(100% - 26px),
+          rgb(0 0 0 / 90%) calc(100% - 20px), rgb(0 0 0 / 42%) calc(100% - 9px), transparent calc(100% - 1px)),
+        linear-gradient(to right, transparent, #000 8px calc(100% - 16px), transparent);
+      mask-composite: intersect;
+    }
+
     @media print {
-      .portrait-meadow { display: none; }
-      .profile-art.has-meadow .profile-photo { mask-image: none; }
+      .portrait-landscape, .portrait-meadow { display: none; }
+      .profile-art.has-meadow .profile-photo, .profile-art.has-landscape .profile-photo { mask-image: none; }
     }
 
     .homepage-section {
@@ -248,6 +267,12 @@
         margin: 0 auto !important;
       }
 
+      .portrait-landscape {
+        left: 50%;
+        transform: translateX(-48%);
+        width: min(246px, calc(100vw - 36px));
+      }
+
       .portrait-meadow {
         right: auto;
         left: 50%;
@@ -274,6 +299,7 @@
       </div>
       <figure class="profile-art">
         <img class="profile-photo" src="figures/portrait.jpg" alt="Xu Hu" loading="eager" width="160" height="160" style="object-fit: cover">
+        <canvas class="portrait-landscape" aria-hidden="true"></canvas>
         <canvas class="portrait-meadow" aria-hidden="true"></canvas>
       </figure>
     </div>
@@ -313,6 +339,7 @@
   <script src="utils.js"></script>
   <script src="main.js?v=20261210-funding"></script>
   <script src="publication-figures.js"></script>
+  <script src="portrait-landscape.js?v=20261215" defer></script>
   <script src="meadow.js?v=20261214-left-glade" defer></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5758ccdf48974dd7adb28927a65b3a88"}'></script>
